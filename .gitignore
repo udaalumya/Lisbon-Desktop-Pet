@@ -1,0 +1,9 @@
+.cache
+data
+models
+tools
+node_modules
+dist
+*.log
+assets/voices
+/Miko.png

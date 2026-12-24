@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; style-src 'unsafe-inline'; script-src 'self'">
+  <title>Lisbon</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      font: 14px "Segoe UI", sans-serif;
+      user-select: none;
+    }
+    #work-badge {
+      background: #2b2140;
+      color: #ffd166;
+      border: 1px solid #ffd166;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+      pointer-events: none;
+    }
+    #mic-indicator, #wake-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #2b2140;
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    #mic-indicator::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff4d4f;
+    }
+    #wake-indicator::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #52c41a;
+    }
+    #bubble, #input {
+      box-sizing: border-box;
+      width: 240px;
+      font-size: 14px;
+      line-height: 1.35;
+      background: #fff;
+      color: #2b2140;
+      border: 2px solid #2b2140;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 6px;
+    }
+    [hidden] { display: none !important; }
+    #pet {
+      width: 256px;
+      height: 256px;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #pet.dragging { cursor: grabbing; }
+    #sprite {
+      display: block;
+      width: 256px;
+      height: 256px;
+    }
+  </style>
+</head>
+<body>
+  <div id="work-badge" hidden>WORK MODE (CPU)</div>
+  <div id="wake-indicator" hidden>Mic: Wake</div>
+  <div id="mic-indicator" class="solid" hidden>Listening...</div>
+  <div id="bubble" class="solid" hidden></div>
+  <input id="input" class="solid" placeholder="Say something, press Enter" hidden>
+  <div id="pet" class="solid">
+    <canvas id="sprite" width="256" height="256"></canvas>
+  </div>
+  <script src="sprite.js"></script>
+  <script src="bubble.js"></script>
+  <script src="chat-input.js"></script>
+  <script src="mic.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

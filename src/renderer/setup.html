@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self'">
+  <title>Lisbon First-Run Setup</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font: 13px/1.45 "Segoe UI", sans-serif;
+      color: #2b2140;
+      background: #f7f6fb;
+    }
+    h1 { margin: 0 0 6px; font-size: 18px; }
+    p.sub { margin: 0 0 14px; color: #5b5370; }
+    .item {
+      background: #fff;
+      border: 1px solid #dcd8e8;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .item label { flex: 1; cursor: pointer; }
+    .title { font-weight: 600; }
+    .meta { font-size: 11px; color: #5b5370; margin-top: 2px; }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+    }
+    button {
+      font: inherit;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid #c9c2dc;
+      background: #fff;
+      color: #2b2140;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #2b2140;
+      color: #fff;
+      border-color: #2b2140;
+    }
+    button:disabled { opacity: 0.55; cursor: default; }
+    #status { font-size: 12px; color: #2b2140; flex: 1; }
+  </style>
+</head>
+<body>
+  <h1>Lisbon First-Run Setup</h1>
+  <p class="sub">All downloads are verified with SHA-256 and stored inside the Lisbon app folder (never on C:).</p>
+  <div id="list"></div>
+  <div class="actions">
+    <div id="status">Select optional components to download, or skip for now.</div>
+    <button id="skipBtn">Skip / Later</button>
+    <button id="installBtn" class="primary">Download Selected</button>
+  </div>
+  <script src="setup.js"></script>
+</body>
+</html>

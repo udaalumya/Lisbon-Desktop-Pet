@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self'">
+  <title>Lisbon Settings</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 18px 20px;
+      font: 14px/1.45 "Segoe UI", sans-serif;
+      color: #2b2140;
+      background: #f7f6fb;
+    }
+    h1 { margin: 0 0 12px; font-size: 18px; }
+    h2 { margin: 0 0 8px; font-size: 14px; color: #5b5370; }
+    .card {
+      background: #fff;
+      border: 1px solid #dcd8e8;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
+    }
+    label.row, div.row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      gap: 10px;
+    }
+    label.row { cursor: pointer; }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select, button {
+      font: inherit;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #c9c2dc;
+      background: #fff;
+      color: #2b2140;
+    }
+    button { cursor: pointer; font-size: 12px; }
+    button:hover { background: #efecf7; }
+    .meta {
+      font-size: 12px;
+      color: #5b5370;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <h1>Lisbon Settings</h1>
+  <div class="card">
+    <label class="row">
+      <span>Mute voice</span>
+      <input type="checkbox" id="muted">
+    </label>
+    <div class="row">
+      <span>Voice volume</span>
+      <div class="actions">
+        <input type="range" id="volume" min="0" max="100" step="1">
+        <span id="volumeVal">100%</span>
+      </div>
+    </div>
+    <div class="row">
+      <span>Size</span>
+      <div class="actions">
+        <input type="range" id="scale" min="50" max="200" step="5">
+        <span id="scaleVal">100%</span>
+      </div>
+    </div>
+    <label class="row">
+      <span>Work mode (CPU only)</span>
+      <input type="checkbox" id="workMode">
+    </label>
+    <label class="row">
+      <span>Wake word ("Hey Lisbon")</span>
+      <input type="checkbox" id="wakeWord">
+    </label>
+    <label class="row">
+      <span>Always on top</span>
+      <input type="checkbox" id="alwaysOnTop">
+    </label>
+    <div class="row">
+      <span>Ollama model</span>
+      <select id="model">
+        <option value="llama3.2:3b">llama3.2:3b</option>
+        <option value="qwen3.5:2b">qwen3.5:2b</option>
+      </select>
+    </div>
+    <div class="row">
+      <span>Saved facts &amp; history</span>
+      <button id="openMemory">View Memory</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Reactions</h2>
+    <div class="row">
+      <span>Time-of-day greetings</span>
+      <div class="actions">
+        <button data-test="greetings">Test</button>
+        <input type="checkbox" id="r-greetings">
+      </div>
+    </div>
+    <div class="row">
+      <span>Sleep when idle</span>
+      <div class="actions">
+        <button data-test="idleSleep">Test</button>
+        <input type="checkbox" id="r-idleSleep">
+      </div>
+    </div>
+    <div class="row">
+      <span>Wave on screen unlock</span>
+      <div class="actions">
+        <button data-test="unlockWave">Test</button>
+        <input type="checkbox" id="r-unlockWave">
+      </div>
+    </div>
+    <div class="row">
+      <span>Reminders</span>
+      <div class="actions">
+        <button data-test="reminders">Test</button>
+        <input type="checkbox" id="r-reminders">
+      </div>
+    </div>
+    <div class="row">
+      <span>Sit on active window</span>
+      <div class="actions">
+        <button data-test="sitOnWindow">Test</button>
+        <input type="checkbox" id="r-sitOnWindow">
+      </div>
+    </div>
+    <div class="row">
+      <span>Do Not Disturb (fullscreen)</span>
+      <div class="actions">
+        <button data-test="doNotDisturb">Test</button>
+        <select id="r-dndMode">
+          <option value="quiet">Stay quiet</option>
+          <option value="hide">Hide Lisbon</option>
+        </select>
+        <input type="checkbox" id="r-doNotDisturb">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <h2 style="margin:0;">Installed &amp; Portable Apps</h2>
+      <button id="refreshApps">Refresh Apps</button>
+    </div>
+    <div class="row">
+      <input type="text" id="appSearch" placeholder="Filter apps..." style="width:100%; box-sizing:border-box;">
+    </div>
+    <div id="appList" style="max-height:180px; overflow:auto; border:1px solid #ece8f4; border-radius:6px; padding:4px 8px;"></div>
+    <div class="row" style="margin-top:8px;">
+      <input type="text" id="appName" placeholder="Portable name" style="width:110px;">
+      <input type="text" id="appPath" placeholder="Exe path" style="width:170px;">
+      <input type="text" id="appNick" placeholder="Nicknames (comma)" style="width:110px;">
+      <button id="addApp">Add Portable</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="meta"><strong>Log file:</strong> <span id="logFile">Loading...</span></div>
+  </div>
+  <script src="settings.js"></script>
+</body>
+</html>

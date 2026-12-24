@@ -1,0 +1,55 @@
+{
+  "name": "lisbon-desktop-pet",
+  "version": "0.1.0",
+  "description": "Offline Windows desktop companion with local Ollama, Piper TTS, whisper.cpp, and Vosk",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "start.bat",
+    "dist": "electron-builder --win zip nsis"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.lisbon.desktoppet",
+    "productName": "Lisbon",
+    "directories": {
+      "output": "dist"
+    },
+    "asarUnpack": [
+      "src/main/sys-control.ps1",
+      "src/main/vosk_worker.py",
+      "src/main/vosk-requirements.txt",
+      "src/main/pip-build-requirements.txt"
+    ],
+    "files": [
+      "main.js",
+      "preload.js",
+      "persona.txt",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md",
+      "src/**/*",
+      "assets/tray-icon.png",
+      "assets/sprites/miko.png",
+      "assets/sprites/sprites.json"
+    ],
+    "win": {
+      "icon": "assets/tray-icon.png",
+      "target": [
+        "zip",
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": false,
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Lisbon-Setup.exe",
+      "include": "build/installer.nsh"
+    }
+  }
+}
