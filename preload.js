@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('pet', {
   say: (text) => ipcRenderer.invoke('say', text),
   synthesize: (text) => ipcRenderer.invoke('synthesize', text),
   voiceChat: (wavBytes) => ipcRenderer.invoke('voice-chat', wavBytes),
+  onChatToken: (fn) => ipcRenderer.on('chat-token', (_event, partial) => fn(partial)),
+  onSpeakSentence: (fn) => ipcRenderer.on('speak-sentence', (_event, sentence) => fn(sentence)),
   onState: (fn) => ipcRenderer.on('state', (_event, s) => fn(s)),
   onMuteChanged: (fn) => ipcRenderer.on('mute-changed', (_event, muted) => fn(muted)),
   onWorkModeChanged: (fn) => ipcRenderer.on('work-mode-changed', (_event, on) => fn(on)),

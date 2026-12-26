@@ -23,7 +23,7 @@ HTML/CSS/JavaScript, local Ollama, Piper TTS, whisper.cpp, and Vosk.
 
 1. **Download**:
    - **Installer**: `Lisbon-Setup.exe` (per-user install, no admin required, choose any writable folder). Updating or uninstalling preserves your `data\` and `models\` folders.
-   - **Portable Zip**: `Lisbon-0.1.0-win.zip` (extract to any folder and run `Lisbon.exe`).
+   - **Portable Zip**: `Lisbon-0.2.0-win.zip` (extract to any folder and run `Lisbon.exe`).
 2. **Windows SmartScreen Warning**:
    Because this is an unsigned open-source release, Windows SmartScreen may show *"Windows protected your PC"*. Click **More info → Run anyway** to launch.
 3. **First-Run Setup (Optional Downloads)**:
@@ -39,7 +39,7 @@ HTML/CSS/JavaScript, local Ollama, Piper TTS, whisper.cpp, and Vosk.
 1. Install Node.js (v22+) on Windows.
 2. Run `setup.bat` to install npm dependencies into `node_modules\` (caches kept in `.cache\`).
 3. Run `start.bat` to launch Lisbon in dev mode (or pass `--dev` / `LISBON_DEV=1` to show the **Debug State** menu).
-4. Build the Windows zip and NSIS installer (`dist\Lisbon-0.1.0-win.zip` and `dist\Lisbon-Setup.exe`):
+4. Build the Windows zip and NSIS installer (`dist\Lisbon-0.2.0-win.zip` and `dist\Lisbon-Setup.exe`):
    ```cmd
    set ELECTRON_BUILDER_CACHE=.cache\electron-builder
    npm run dist

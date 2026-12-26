@@ -2,8 +2,23 @@ const listEl = document.getElementById('list');
 const statusEl = document.getElementById('status');
 const skipBtn = document.getElementById('skipBtn');
 const installBtn = document.getElementById('installBtn');
+const presetLiteBtn = document.getElementById('presetLite');
+const presetFullBtn = document.getElementById('presetFull');
 
+const LITE_IDS = new Set(['llamacpp', 'gguf3b']);
+const FULL_IDS = new Set(['llamacpp', 'gguf3b', 'piper', 'whisper', 'vosk']);
 const checks = new Map();
+
+function applyPreset(idSet) {
+  for (const [id, cb] of checks.entries()) {
+    if (!cb.disabled) {
+      cb.checked = idSet.has(id);
+    }
+  }
+}
+
+presetLiteBtn.addEventListener('click', () => applyPreset(LITE_IDS));
+presetFullBtn.addEventListener('click', () => applyPreset(FULL_IDS));
 
 window.pet.getSetupInfo().then(({ components, status }) => {
   listEl.innerHTML = '';
@@ -15,7 +30,7 @@ window.pet.getSetupInfo().then(({ components, status }) => {
     const cb = document.createElement('input');
     cb.type = 'checkbox';
     cb.id = `comp-${c.id}`;
-    cb.checked = !installed && c.id !== 'qwen35';
+    cb.checked = !installed && LITE_IDS.has(c.id);
     cb.disabled = installed;
     checks.set(c.id, cb);
 

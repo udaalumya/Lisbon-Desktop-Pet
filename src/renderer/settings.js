@@ -6,6 +6,7 @@ const scaleValEl = document.getElementById('scaleVal');
 const workModeEl = document.getElementById('workMode');
 const wakeWordEl = document.getElementById('wakeWord');
 const alwaysOnTopEl = document.getElementById('alwaysOnTop');
+const engineEl = document.getElementById('engine');
 const modelEl = document.getElementById('model');
 const openMemoryBtn = document.getElementById('openMemory');
 const logFileEl = document.getElementById('logFile');
@@ -111,6 +112,7 @@ function render(settings) {
   workModeEl.checked = Boolean(settings.workMode);
   wakeWordEl.checked = Boolean(settings.wakeWord);
   alwaysOnTopEl.checked = Boolean(settings.alwaysOnTop);
+  engineEl.value = settings.engine || 'auto';
 
   const model = settings.model || 'llama3.2:3b';
   if (![...modelEl.options].some((o) => o.value === model)) {
@@ -154,6 +156,7 @@ scaleEl.addEventListener('input', () => {
 workModeEl.addEventListener('change', () => window.pet.updateSettings({ workMode: workModeEl.checked }));
 wakeWordEl.addEventListener('change', () => window.pet.updateSettings({ wakeWord: wakeWordEl.checked }));
 alwaysOnTopEl.addEventListener('change', () => window.pet.updateSettings({ alwaysOnTop: alwaysOnTopEl.checked }));
+engineEl.addEventListener('change', () => window.pet.updateSettings({ engine: engineEl.value }));
 modelEl.addEventListener('change', () => window.pet.updateSettings({ model: modelEl.value }));
 openMemoryBtn.addEventListener('click', () => window.pet.openMemory());
 

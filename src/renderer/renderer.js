@@ -68,9 +68,10 @@ const chatInput = window.MikoChatInput.createChatInputController(inputEl, {
     if (open) setThrough(false);
   },
   onSubmit: async (text) => {
+    bubble.stopAudio();
     bubble.showThinking();
     const reply = await window.pet.say(text);
-    bubble.speak(reply);
+    bubble.setStreamingText(reply);
   }
 });
 
@@ -84,10 +85,11 @@ const mic = window.MikoMic.createMicController(micIndicatorEl, {
       bubble.speak('I did not catch that.');
       return;
     }
+    bubble.stopAudio();
     bubble.showThinking('Thinking...');
     const res = await window.pet.voiceChat(wav);
     if (res && res.reply) {
-      bubble.speak(res.reply);
+      bubble.setStreamingText(res.reply);
     }
   },
   onError: (err) => {
@@ -155,6 +157,14 @@ window.pet.getSettings().then((s) => {
 
 window.pet.onSpeak((text) => {
   if (text) bubble.speak(text);
+});
+
+window.pet.onChatToken((partial) => {
+  if (partial) bubble.setStreamingText(partial);
+});
+
+window.pet.onSpeakSentence((sentence) => {
+  if (sentence) bubble.enqueueSentence(sentence);
 });
 
 window.pet.onState(({ state, dir }) => {

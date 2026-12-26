@@ -5,8 +5,30 @@ const { execFile, spawn } = require('child_process');
 
 const COMPONENTS = [
   {
+    id: 'llamacpp',
+    name: 'llama.cpp (Vulkan GPU + CPU engine, Lite)',
+    version: 'b13718',
+    sizeLabel: '29.7 MB',
+    license: 'MIT',
+    note: 'Fast local LLM server in tools\\llama (58x smaller than Ollama).',
+    url: 'https://github.com/ggml-org/llama.cpp/releases/download/b13718/llama-b13718-bin-win-vulkan-x64.zip',
+    sha256: '5D23E70DFC05201518B05EC7D5B3F475C8A068FEBF9FAF86E79D6D717597F5AF',
+    archiveName: 'llama-b13718-bin-win-vulkan-x64.zip'
+  },
+  {
+    id: 'gguf3b',
+    name: 'Llama 3.2 3B Instruct GGUF (Q4_K_M, for llama.cpp)',
+    version: 'Llama-3.2-3B-Instruct-Q4_K_M',
+    sizeLabel: '1,925.8 MB',
+    license: 'Llama 3.2 Community License (Built with Llama)',
+    note: 'From bartowski/Llama-3.2-3B-Instruct-GGUF. Saved to models\\gguf.',
+    url: 'https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf?download=true',
+    sha256: '6C1A2B41161032677BE168D354123594C0E6E67D2B9227C84F296AD037C728FF',
+    destRel: path.join('models', 'gguf', 'Llama-3.2-3B-Instruct-Q4_K_M.gguf')
+  },
+  {
     id: 'ollama',
-    name: 'Ollama (local LLM engine)',
+    name: 'Ollama (optional alternative LLM engine)',
     version: 'v0.40.25',
     sizeLabel: '1,725 MB',
     license: 'MIT',
@@ -175,7 +197,12 @@ function createInstaller({ appRoot, dataDir, logger }) {
   const tempDir = path.join(cacheDir, 'temp');
 
   function getStatus() {
+    const hasGguf =
+      fs.existsSync(path.join(appRoot, 'models', 'gguf')) &&
+      fs.readdirSync(path.join(appRoot, 'models', 'gguf')).some((f) => f.toLowerCase().endsWith('.gguf'));
     return {
+      llamacpp: fs.existsSync(path.join(appRoot, 'tools', 'llama', 'llama-server.exe')),
+      gguf3b: hasGguf,
       ollama: fs.existsSync(path.join(appRoot, 'tools', 'ollama', 'ollama.exe')),
       piper:
         fs.existsSync(path.join(appRoot, 'tools', 'piper', 'piper.exe')) &&
@@ -193,7 +220,7 @@ function createInstaller({ appRoot, dataDir, logger }) {
 
   function needsFirstRun() {
     const st = getStatus();
-    return !st.ollama || !st.piper || !st.whisper || !st.vosk;
+    return !(st.llamacpp && st.gguf3b) && !st.ollama;
   }
 
   async function pullOllamaModel(modelTag, emit) {
@@ -288,7 +315,18 @@ function createInstaller({ appRoot, dataDir, logger }) {
     fs.mkdirSync(tempDir, { recursive: true });
 
     for (const id of selectedIds) {
-      if (id === 'ollama') {
+      if (id === 'llamacpp') {
+        const c = COMPONENTS.find((x) => x.id === 'llamacpp');
+        const zip = path.join(cacheDir, c.archiveName);
+        emit('Downloading llama.cpp Vulkan b13718 (29.7 MB)...');
+        await downloadAndVerify(c.url, zip, c.sha256, (pct) => emit(`Downloading llama.cpp... ${pct}%`));
+        emit('Verifying SHA-256 & extracting llama.cpp...');
+        await expandZip(zip, path.join(appRoot, 'tools', 'llama'), tempDir);
+      } else if (id === 'gguf3b') {
+        const c = COMPONENTS.find((x) => x.id === 'gguf3b');
+        emit('Downloading Llama 3.2 3B GGUF (1,925.8 MB)...');
+        await downloadAndVerify(c.url, path.join(appRoot, c.destRel), c.sha256, (pct) => emit(`Downloading Llama 3.2 3B GGUF... ${pct}%`));
+      } else if (id === 'ollama') {
         const c = COMPONENTS.find((x) => x.id === 'ollama');
         const zip = path.join(cacheDir, c.archiveName);
         emit('Downloading Ollama v0.40.25 (1,725 MB)...');

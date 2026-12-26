@@ -85,9 +85,18 @@
       <input type="checkbox" id="alwaysOnTop">
     </label>
     <div class="row">
+      <span>AI engine</span>
+      <select id="engine">
+        <option value="auto">Auto (llama.cpp → Ollama)</option>
+        <option value="llamacpp">llama.cpp (Vulkan / CPU)</option>
+        <option value="ollama">Ollama</option>
+      </select>
+    </div>
+    <div class="row">
       <span>Ollama model</span>
       <select id="model">
         <option value="llama3.2:3b">llama3.2:3b</option>
+        <option value="llama3.2:1b">llama3.2:1b</option>
         <option value="qwen3.5:2b">qwen3.5:2b</option>
       </select>
     </div>

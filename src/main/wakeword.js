@@ -10,9 +10,12 @@ function createWakeWord({ rootDir, onWake, onStatus, logger }) {
   const absRoot = path.resolve(rootDir);
   const embedPy = path.join(absRoot, 'tools', 'python', 'python.exe');
   const venvPy = path.join(absRoot, 'tools', 'venv', 'Scripts', 'python.exe');
-  const pythonExe = fs.existsSync(embedPy) ? embedPy : venvPy;
   const workerScript = path.join(__dirname, 'vosk_worker.py').replace('app.asar', 'app.asar.unpacked');
   const modelDir = path.join(absRoot, 'models', 'vosk', 'vosk-model-small-en-us-0.15');
+
+  function getPythonExe() {
+    return fs.existsSync(embedPy) ? embedPy : venvPy;
+  }
 
   let proc = null;
   let ready = false;
@@ -21,6 +24,7 @@ function createWakeWord({ rootDir, onWake, onStatus, logger }) {
 
   function start() {
     if (proc && !proc.killed) return true;
+    const pythonExe = getPythonExe();
     if (!fs.existsSync(pythonExe) || !fs.existsSync(modelDir)) {
       if (logger) logger.warn('Vosk venv or model missing', { pythonExe, modelDir });
       return false;

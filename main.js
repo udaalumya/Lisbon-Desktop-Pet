@@ -39,6 +39,7 @@ const { createTray, buildDebugSubmenu } = require('./src/main/tray');
 const { createMemory } = require('./src/main/memory');
 const { createBrain } = require('./src/main/brain');
 const { createOllamaManager } = require('./src/main/ollama');
+const { createLlamaCppManager } = require('./src/main/llamacpp');
 const { createVoice } = require('./src/main/voice');
 const { createReactions, DEFAULT_REACTIONS } = require('./src/main/reactions');
 const { createCommandController } = require('./src/main/commands');
@@ -66,6 +67,7 @@ let behaviour = null;
 let memory = null;
 let brain = null;
 let ollama = null;
+let llamacpp = null;
 let voice = null;
 let reactions = null;
 let appRegistry = null;
@@ -82,6 +84,7 @@ let settings = {
   workMode: false,
   wakeWord: true,
   alwaysOnTop: true,
+  engine: 'auto',
   model: 'llama3.2:3b',
   reactions: { ...DEFAULT_REACTIONS },
   hiddenApps: [],
@@ -101,6 +104,7 @@ function loadSettings() {
       workMode: Boolean(parsed.workMode),
       wakeWord: parsed.wakeWord !== false,
       alwaysOnTop: parsed.alwaysOnTop !== false,
+      engine: ['auto', 'llamacpp', 'ollama'].includes(parsed.engine) ? parsed.engine : 'auto',
       model: typeof parsed.model === 'string' && parsed.model.trim() ? parsed.model.trim() : 'llama3.2:3b',
       reactions: { ...DEFAULT_REACTIONS, ...(parsed.reactions || {}) },
       hiddenApps: Array.isArray(parsed.hiddenApps) ? parsed.hiddenApps : [],
@@ -218,6 +222,9 @@ function applySettings(patch) {
       petWin.setAlwaysOnTop(settings.alwaysOnTop, 'screen-saver');
     }
   }
+  if (typeof patch.engine === 'string' && ['auto', 'llamacpp', 'ollama'].includes(patch.engine)) {
+    settings.engine = patch.engine;
+  }
   if (typeof patch.model === 'string' && patch.model.trim()) {
     settings.model = patch.model.trim();
   }
@@ -293,6 +300,7 @@ function quitApp() {
   if (reactions) reactions.stop();
   if (behaviour) behaviour.stop();
   if (voice) voice.stopAll();
+  if (llamacpp) llamacpp.stop();
   if (ollama) ollama.stop();
   if (trayCtrl) trayCtrl.destroy();
   for (const w of BrowserWindow.getAllWindows()) {
@@ -312,9 +320,13 @@ app.whenReady().then(() => {
 
   memory = createMemory({ dataDir: DATA_DIR, logger });
   installer = createInstaller({ appRoot: APP_ROOT, dataDir: DATA_DIR, logger });
+  llamacpp = createLlamaCppManager({ rootDir: APP_ROOT, logger });
   ollama = createOllamaManager({ rootDir: APP_ROOT, dataDir: DATA_DIR, logger });
-  ollama.start();
+  if (settings.engine === 'ollama' || !llamacpp.isAvailable()) {
+    ollama.start();
+  }
   voice = createVoice({ rootDir: APP_ROOT, logger });
+  voice.ensureWhisperServer();
 
   const initialDims = getWindowDimensions(settings.scale);
   petWin = createPetWindow({
@@ -390,6 +402,7 @@ app.whenReady().then(() => {
     getSettings: () => settings,
     tryHandleReminder: (text) => reactions.tryHandleReminder(text),
     tryHandleCommand: (text) => commands.tryExecute(text),
+    llamacpp,
     logger
   });
 
@@ -511,7 +524,18 @@ app.whenReady().then(() => {
   ipcMain.handle('say', async (_event, text) => {
     if (behaviour) behaviour.setThinking(true);
     try {
-      const reply = await brain.reply(text);
+      const reply = await brain.reply(text, {
+        onToken: (partial) => {
+          if (petWin && !petWin.isDestroyed()) petWin.webContents.send('chat-token', partial);
+        },
+        onSentence: (sentence) => {
+          if (behaviour) {
+            behaviour.setThinking(false);
+            behaviour.setTalking(2500);
+          }
+          if (petWin && !petWin.isDestroyed()) petWin.webContents.send('speak-sentence', sentence);
+        }
+      });
       if (behaviour) {
         behaviour.setThinking(false);
         behaviour.setTalking(2500);
@@ -539,9 +563,22 @@ app.whenReady().then(() => {
       const sttMs = Date.now() - t0;
       if (!transcript) {
         if (behaviour) behaviour.setThinking(false);
-        return { transcript: '', reply: 'I could not hear any speech.', sttMs, totalMs: Date.now() - t0 };
+        const msg = 'I could not hear any speech.';
+        if (petWin && !petWin.isDestroyed()) petWin.webContents.send('speak-sentence', msg);
+        return { transcript: '', reply: msg, sttMs, totalMs: Date.now() - t0 };
       }
-      const reply = await brain.reply(transcript);
+      const reply = await brain.reply(transcript, {
+        onToken: (partial) => {
+          if (petWin && !petWin.isDestroyed()) petWin.webContents.send('chat-token', partial);
+        },
+        onSentence: (sentence) => {
+          if (behaviour) {
+            behaviour.setThinking(false);
+            behaviour.setTalking(2500);
+          }
+          if (petWin && !petWin.isDestroyed()) petWin.webContents.send('speak-sentence', sentence);
+        }
+      });
       const totalMs = Date.now() - t0;
       logger.info('Voice chat completed', { sttMs, totalMs, transcript });
       if (behaviour) {
@@ -553,7 +590,9 @@ app.whenReady().then(() => {
     } catch (err) {
       if (behaviour) behaviour.setThinking(false);
       logger.error('Voice chat error', err);
-      return { transcript: '', reply: 'Voice transcription failed. Check the log file.', sttMs: 0, totalMs: Date.now() - t0 };
+      const msg = 'Voice transcription failed. Check the log file.';
+      if (petWin && !petWin.isDestroyed()) petWin.webContents.send('speak-sentence', msg);
+      return { transcript: '', reply: msg, sttMs: 0, totalMs: Date.now() - t0 };
     }
   });
 
@@ -615,6 +654,7 @@ app.whenReady().then(() => {
       }
     });
     if (st.ollama && ollama) ollama.start();
+    if (st.whisper && voice) voice.ensureWhisperServer();
     if (st.vosk && settings.wakeWord && wakeword) wakeword.start();
     return st;
   });
@@ -639,6 +679,7 @@ app.on('before-quit', () => {
   if (reactions) reactions.stop();
   if (behaviour) behaviour.stop();
   if (voice) voice.stopAll();
+  if (llamacpp) llamacpp.stop();
   if (ollama) ollama.stop();
   if (trayCtrl) trayCtrl.destroy();
 });

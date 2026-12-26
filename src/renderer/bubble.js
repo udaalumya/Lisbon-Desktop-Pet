@@ -6,14 +6,25 @@ window.MikoBubble = (() => {
     let currentAudio = null;
     let currentUrl = null;
     let speakToken = 0;
+    let queue = [];
+    let playingQueue = false;
 
     function notifySpeaking(on) {
       if (onSpeakingChange) onSpeakingChange(on);
       window.pet.send('speaking-state', on);
     }
 
+    function resetHideTimer() {
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => {
+        bubbleEl.hidden = true;
+      }, 7000);
+    }
+
     function stopAudio() {
       speakToken += 1;
+      queue = [];
+      playingQueue = false;
       if (currentAudio) {
         currentAudio.pause();
         currentAudio.src = '';
@@ -47,48 +58,68 @@ window.MikoBubble = (() => {
       clearTimeout(bubbleTimer);
     }
 
-    async function speak(text) {
-      stopAudio();
-      const myToken = speakToken;
-
+    function setStreamingText(text) {
       bubbleEl.textContent = text;
       bubbleEl.hidden = false;
-      clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => {
-        bubbleEl.hidden = true;
-      }, 7000);
+      resetHideTimer();
+    }
 
-      if (muted) return;
+    async function processQueue(myToken) {
+      if (playingQueue) return;
+      playingQueue = true;
+      notifySpeaking(true);
 
       try {
-        notifySpeaking(true);
-        const wavBytes = await window.pet.synthesize(text);
-        if (myToken !== speakToken || muted) {
-          notifySpeaking(false);
-          return;
-        }
+        while (queue.length > 0 && myToken === speakToken && !muted) {
+          const sentence = queue.shift();
+          const wavBytes = await window.pet.synthesize(sentence);
+          if (myToken !== speakToken || muted) break;
+          if (!wavBytes || wavBytes.length === 0) continue;
 
-        if (wavBytes && wavBytes.length > 0) {
-          const blob = new Blob([wavBytes], { type: 'audio/wav' });
-          currentUrl = URL.createObjectURL(blob);
-          currentAudio = new Audio(currentUrl);
-          currentAudio.volume = volume;
-          currentAudio.onended = () => {
-            if (myToken === speakToken) stopAudio();
-          };
-          currentAudio.onerror = () => {
-            if (myToken === speakToken) stopAudio();
-          };
-          await currentAudio.play();
-        } else {
+          await new Promise((resolve) => {
+            if (myToken !== speakToken || muted) return resolve();
+            const blob = new Blob([wavBytes], { type: 'audio/wav' });
+            currentUrl = URL.createObjectURL(blob);
+            currentAudio = new Audio(currentUrl);
+            currentAudio.volume = volume;
+            const done = () => {
+              if (currentUrl) {
+                URL.revokeObjectURL(currentUrl);
+                currentUrl = null;
+              }
+              currentAudio = null;
+              resolve();
+            };
+            currentAudio.onended = done;
+            currentAudio.onerror = done;
+            currentAudio.play().catch(done);
+          });
+        }
+      } finally {
+        if (myToken === speakToken) {
+          playingQueue = false;
           notifySpeaking(false);
         }
-      } catch {
-        notifySpeaking(false);
       }
     }
 
-    return { setMuted, setVolume, stopAudio, showThinking, speak };
+    function enqueueSentence(sentence) {
+      if (muted || !sentence || !sentence.trim()) return;
+      queue.push(sentence.trim());
+      processQueue(speakToken);
+    }
+
+    async function speak(text) {
+      stopAudio();
+      bubbleEl.textContent = text;
+      bubbleEl.hidden = false;
+      resetHideTimer();
+      if (!muted) {
+        enqueueSentence(text);
+      }
+    }
+
+    return { setMuted, setVolume, stopAudio, showThinking, setStreamingText, enqueueSentence, speak };
   }
 
   return { createBubbleController };

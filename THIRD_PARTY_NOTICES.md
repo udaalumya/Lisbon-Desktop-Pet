@@ -19,6 +19,8 @@ local app folder and governed by their own licences:
 
 | Component | Version / Tag | Approx. Size | Licence | Notes |
 |---|---|---|---|---|
+| llama.cpp (`llama-b13718-bin-win-vulkan-x64.zip`) | b13718 | ~29.7 MB | MIT | https://github.com/ggml-org/llama.cpp |
+| Llama 3.2 3B GGUF (`Llama-3.2-3B-Instruct-Q4_K_M.gguf`) | Q4_K_M | 1,925.8 MB | Llama 3.2 Community License | From `bartowski/Llama-3.2-3B-Instruct-GGUF`, Built with Llama |
 | Ollama (`ollama-windows-amd64.zip`) | v0.40.25 | ~1,725 MB | MIT | https://github.com/ollama/ollama |
 | Llama 3.2 3B (`llama3.2:3b`) | 3B | ~2,000 MB | Llama 3.2 Community License | Built with Llama (see notice below) |
 | Qwen 3.5 2B (`qwen3.5:2b`) | 2B | ~2,700 MB | Apache-2.0 | https://ollama.com/library/qwen3.5 |

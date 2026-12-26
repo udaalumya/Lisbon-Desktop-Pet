@@ -1,6 +1,6 @@
 {
   "name": "lisbon-desktop-pet",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offline Windows desktop companion with local Ollama, Piper TTS, whisper.cpp, and Vosk",
   "license": "MIT",
   "main": "main.js",
