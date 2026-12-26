@@ -31,6 +31,7 @@ function createVoice({ rootDir, logger }) {
 
   function cancelSpeech() {
     if (activePiper && !activePiper.killed) {
+      activePiper._cancelled = true;
       activePiper.kill();
       activePiper = null;
     }
@@ -52,6 +53,7 @@ function createVoice({ rootDir, logger }) {
     fs.mkdirSync(tempDir, { recursive: true });
     const wavPath = path.join(tempDir, `tts-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.wav`);
 
+    let cancelled = false;
     try {
       await new Promise((resolve, reject) => {
         const proc = spawn(
@@ -70,13 +72,18 @@ function createVoice({ rootDir, logger }) {
         proc.on('close', (code) => {
           if (activePiper === proc) activePiper = null;
           if (code === 0) resolve();
-          else reject(new Error(`Piper exited with code ${code}: ${stderr.trim()}`));
+          else if (proc._cancelled) {
+            cancelled = true;
+            resolve();
+          } else {
+            reject(new Error(`Piper exited with code ${code}: ${stderr.trim()}`));
+          }
         });
         proc.stdin.write(text + '\n');
         proc.stdin.end();
       });
 
-      if (!fs.existsSync(wavPath)) return null;
+      if (cancelled || !fs.existsSync(wavPath)) return null;
       return fs.readFileSync(wavPath);
     } catch (err) {
       if (logger) logger.warn('Piper synthesize failed', { error: err.message });

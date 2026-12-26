@@ -1,7 +1,11 @@
 const { screen } = require('electron');
 const { PET_WIDTH, PET_HEIGHT } = require('./window');
 
-const ALL_STATES = ['idle', 'walk', 'sit', 'sleep', 'held', 'fall', 'land', 'talk', 'think'];
+const ALL_STATES = [
+  'idle', 'walk', 'sit', 'sleep', 'held', 'fall', 'land', 'talk', 'think',
+  'listen', 'happy', 'excited', 'confused', 'sleepy', 'wake-up'
+];
+const REACTION_STATES = new Set(['happy', 'excited', 'confused']);
 
 /**
  * Controls Lisbon's movement, gravity, state transitions, and multi-monitor / DPI-safe positioning.
@@ -20,9 +24,13 @@ function createBehaviour({ getWindow, initialWidth = PET_WIDTH, initialHeight = 
   let drag = null;
   let chatting = false;
   let thinking = false;
+  let listening = false;
   let talkingUntil = 0;
   let waveUntil = 0;
   let idleSleeping = false;
+  let sleepyUntil = 0;
+  let wakeUpUntil = 0;
+  let reaction = null; // { state, until }
   let perch = null;
   let debugState = null;
   let timer = null;
@@ -113,15 +121,22 @@ function createBehaviour({ getWindow, initialWidth = PET_WIDTH, initialHeight = 
           until = Date.now() + 300;
         } else if (thinking) {
           state = 'think';
+        } else if (listening) {
+          state = 'listen';
         } else if (Date.now() < talkingUntil || Date.now() < waveUntil) {
           state = 'talk';
         } else if (idleSleeping) {
-          state = 'sleep';
+          state = Date.now() < sleepyUntil ? 'sleepy' : 'sleep';
+        } else if (Date.now() < wakeUpUntil) {
+          state = 'wake-up';
+        } else if (reaction && Date.now() < reaction.until) {
+          state = reaction.state;
         } else if (chatting) {
           state = 'idle';
         } else if (perch) {
           state = 'sit';
-        } else if (Date.now() > until || state === 'held' || state === 'land' || state === 'talk' || state === 'think') {
+        } else if (Date.now() > until || state === 'held' || state === 'land' || state === 'talk' || state === 'think' || state === 'listen' || state === 'wake-up' || REACTION_STATES.has(state)) {
+          reaction = null;
           const options = ['idle', 'walk', 'walk', 'sit', 'sleep'];
           state = options[Math.floor(Math.random() * options.length)];
           dir = Math.random() < 0.5 ? -1 : 1;
@@ -199,6 +214,15 @@ function createBehaviour({ getWindow, initialWidth = PET_WIDTH, initialHeight = 
     thinking = Boolean(on);
   }
 
+  function setListening(on) {
+    listening = Boolean(on);
+  }
+
+  function setReaction(name, durationMs = 3600) {
+    if (!REACTION_STATES.has(name)) return;
+    reaction = { state: name, until: Date.now() + Math.max(400, Number(durationMs) || 3600) };
+  }
+
   function setTalking(durationMs = 2500) {
     talkingUntil = Date.now() + durationMs;
   }
@@ -208,7 +232,15 @@ function createBehaviour({ getWindow, initialWidth = PET_WIDTH, initialHeight = 
   }
 
   function setIdleSleep(on) {
-    idleSleeping = Boolean(on);
+    const next = Boolean(on);
+    if (next && !idleSleeping) {
+      sleepyUntil = Date.now() + 1400;
+      wakeUpUntil = 0;
+    } else if (!next && idleSleeping) {
+      sleepyUntil = 0;
+      wakeUpUntil = Date.now() + 700;
+    }
+    idleSleeping = next;
   }
 
   function setPerch(rect, snap = false) {
@@ -234,6 +266,8 @@ function createBehaviour({ getWindow, initialWidth = PET_WIDTH, initialHeight = 
     setDrag,
     setChatting,
     setThinking,
+    setListening,
+    setReaction,
     setTalking,
     setWave,
     setIdleSleep,

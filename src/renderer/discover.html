@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'unsafe-inline'; script-src 'self'">
+  <title>Discover Lisbon — What Can I Ask Lisbon?</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      font: 13.5px/1.5 "Segoe UI", system-ui, sans-serif;
+      color: #eef0f8;
+      background: radial-gradient(circle at 15% 0%, #1b1834 0%, #0d1018 55%);
+      overflow-x: hidden;
+    }
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 24px 34px;
+    }
+    .hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(135deg, rgba(139, 124, 246, 0.16) 0%, rgba(43, 158, 120, 0.1) 100%);
+      border: 1px solid rgba(139, 124, 246, 0.35);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .hero-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      background: rgba(15, 19, 30, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+    }
+    .hero-sub {
+      margin: 3px 0 8px;
+      font-size: 13.5px;
+      color: #c5bbfc;
+      font-weight: 500;
+    }
+    .hero-intro {
+      margin: 0;
+      font-size: 13px;
+      color: #c9cde0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1 1 260px;
+      min-width: 0;
+      font: inherit;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #2e354d;
+      background: #131724;
+      color: #f3f4fa;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #8b7cf6;
+    }
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .cat-pills button {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #2b3248;
+      background: #141826;
+      color: #b7bdd6;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cat-pills button:hover {
+      background: #1e2438;
+      color: #fff;
+    }
+    .cat-pills button.active {
+      background: #8b7cf6;
+      border-color: #8b7cf6;
+      color: #0e1018;
+    }
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .cap-card {
+      background: #151926;
+      border: 1px solid #252c42;
+      border-radius: 12px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .cap-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(139, 124, 246, 0.5);
+    }
+    .cap-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cap-cat {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #a99ff8;
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .badge.ok { background: rgba(52, 211, 153, 0.15); color: #34d399; border: 1px solid rgba(52, 211, 153, 0.3); }
+    .badge.limited { background: rgba(251, 191, 36, 0.15); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+    .badge.setup { background: rgba(248, 113, 113, 0.15); color: #f87171; border: 1px solid rgba(248, 113, 113, 0.3); }
+    .cap-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f7f8fc;
+    }
+    .say-bubble {
+      background: #10131e;
+      border: 1px solid #2b324a;
+      border-left: 3px solid #8b7cf6;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #ffffff;
+    }
+    .say-label {
+      font-size: 10.5px;
+      color: #8f96b3;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 2px;
+    }
+    .cap-desc {
+      font-size: 12.5px;
+      color: #bcc2d9;
+    }
+    .cap-how {
+      font-size: 12px;
+      color: #939ab6;
+      background: #111521;
+      border-radius: 7px;
+      padding: 8px 10px;
+      border: 1px solid #22283c;
+    }
+    .cap-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #303852;
+      background: #1c2235;
+      color: #e6e8f2;
+      cursor: pointer;
+    }
+    .btn:hover { background: #262e47; }
+    .btn.primary {
+      background: #8b7cf6;
+      border-color: #8b7cf6;
+      color: #0e1018;
+    }
+    .btn.primary:hover { background: #9d90f8; }
+    .section-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 8px 0 12px;
+      padding-top: 14px;
+      border-top: 1px solid #23293d;
+    }
+    .section-hdr h2 {
+      margin: 0;
+      font-size: 17px;
+      color: #f5f6fc;
+    }
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+    .app-card {
+      background: #151926;
+      border: 1px solid #252c42;
+      border-radius: 10px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .meta { font-size: 12px; color: #8f96b3; }
+    .empty {
+      background: #151926;
+      border: 1px dashed #2e354d;
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+      color: #8f96b3;
+    }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 18px;
+      background: #23293d;
+      border: 1px solid #8b7cf6;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <img class="hero-avatar" src="../../assets/tray-icon.png" alt="Lisbon">
+      <div>
+        <h1>Discover Lisbon</h1>
+        <div class="hero-sub">Your personal desktop companion. Here's what you can ask me to do.</div>
+        <p class="hero-intro">Hey! I'm Lisbon. I can help you with your PC, reminders, conversations, and everyday tasks. Here are some things we can do together.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input type="text" id="capSearch" class="search-input" placeholder="What do you want Lisbon to do? (e.g. open app, volume, remind, camera)">
+    </div>
+
+    <div class="cat-pills" id="catPills">
+      <button type="button" data-cat="All" class="active">All</button>
+      <button type="button" data-cat="PC Control">PC Control</button>
+      <button type="button" data-cat="Voice">Voice</button>
+      <button type="button" data-cat="Memory">Memory</button>
+      <button type="button" data-cat="Reminders">Reminders</button>
+      <button type="button" data-cat="AI Chat">AI Chat</button>
+      <button type="button" data-cat="Photography & Creative">Photography &amp; Creative</button>
+      <button type="button" data-cat="Companion">Companion</button>
+    </div>
+
+    <div class="cap-grid" id="capGrid"></div>
+    <div id="capEmpty" class="empty" hidden>No matching capabilities found. Try another search term!</div>
+
+    <section id="appsSection">
+      <div class="section-hdr">
+        <div>
+          <h2>Your Applications (<span id="appsCount">0</span>)</h2>
+          <div class="meta">Apps Lisbon can launch for you right now (she opens them, without controlling inside the app).</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="appSearch" class="search-input" style="padding:6px 10px;width:210px;" placeholder="Filter your apps...">
+          <button type="button" class="btn" id="refreshAppsBtn">Refresh Apps</button>
+        </div>
+      </div>
+      <div class="apps-grid" id="appsGrid"></div>
+      <div id="appsEmpty" class="empty" hidden>No applications match your filter.</div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="discover.js"></script>
+</body>
+</html>

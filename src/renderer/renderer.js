@@ -78,6 +78,7 @@ const mic = window.MikoMic.createMicController(micIndicatorEl, {
   onStateChange: (on) => {
     isCommandRecording = on;
     syncWakePause();
+    window.pet.send('listening-state', Boolean(on));
   },
   onResult: async ({ empty, wav }) => {
     if (empty || !wav) {
@@ -107,6 +108,13 @@ window.pet.onMicToggle(() => {
 window.pet.onWakeListen(() => {
   bubble.stopAudio();
   mic.recordOnce(5000);
+});
+
+window.pet.onPrefillChat((phrase) => {
+  chatInput.setOpen(true);
+  inputEl.value = phrase;
+  inputEl.focus();
+  inputEl.setSelectionRange(phrase.length, phrase.length);
 });
 
 sprite.load().catch((err) => {

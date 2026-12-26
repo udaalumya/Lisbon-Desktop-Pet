@@ -5,9 +5,16 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self'">
   <title>Lisbon Settings</title>
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       margin: 0;
-      padding: 18px 20px;
+      padding: 16px 18px;
       font: 14px/1.45 "Segoe UI", sans-serif;
       color: #2b2140;
       background: #f7f6fb;
@@ -18,23 +25,27 @@
       background: #fff;
       border: 1px solid #dcd8e8;
       border-radius: 10px;
-      padding: 12px 16px;
+      padding: 12px 14px;
       margin-bottom: 12px;
+      min-width: 0;
+      max-width: 100%;
     }
     label.row, div.row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       padding: 5px 0;
-      gap: 10px;
+      gap: 8px;
     }
     label.row { cursor: pointer; }
     .actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
     }
-    select, button {
+    input[type='text'], input[type='password'], select, button {
       font: inherit;
       padding: 4px 8px;
       border-radius: 6px;
@@ -43,11 +54,194 @@
       color: #2b2140;
     }
     button { cursor: pointer; font-size: 12px; }
+    .key-field { display:flex; gap:8px; width:100%; }
+    .key-field input { flex:1; min-width:0; }
+    .status { font-size:12px; color:#5b5370; min-height:18px; }
+    .status.ok { color:#18794e; }
+    .status.error { color:#b42318; }
     button:hover { background: #efecf7; }
     .meta {
       font-size: 12px;
       color: #5b5370;
       word-break: break-all;
+    }
+    .usage-monitor {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #ece8f4;
+    }
+    .usage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .usage-header h3 {
+      margin: 0;
+      font-size: 13px;
+      color: #2b2140;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #efecf7;
+      color: #5b5370;
+    }
+    .badge.ok { background: #e6f6ee; color: #18794e; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.error { background: #fee4e2; color: #b42318; }
+    .badge.fatal { background: #3b0a2a; color: #fff; }
+    .diag-msg-cell {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .diag-detail-box {
+      background: #f7f6fb;
+      border: 1px solid #e4dff0;
+      border-radius: 6px;
+      padding: 8px;
+      margin: 4px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11px;
+      color: #2b2140;
+      max-height: 180px;
+      overflow: auto;
+    }
+    .diag-btn {
+      padding: 4px 9px;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .portable-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .portable-row input {
+      flex: 1 1 110px;
+      min-width: 0;
+    }
+    .range-tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin: 8px 0;
+    }
+    .range-tabs button.active {
+      background: #2b2140;
+      color: #fff;
+      border-color: #2b2140;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi-box {
+      background: #f9f8fc;
+      border: 1px solid #ece8f4;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kpi-label {
+      font-size: 11px;
+      color: #5b5370;
+    }
+    .kpi-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #2b2140;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+    .sub-section {
+      margin-top: 12px;
+    }
+    .sub-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #5b5370;
+      margin: 0 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .chart-card {
+      background: #f9f8fc;
+      border: 1px solid #ece8f4;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .chart-card svg {
+      width: 100%;
+      height: 110px;
+      display: block;
+    }
+    .table-wrap {
+      max-height: 170px;
+      overflow: auto;
+      border: 1px solid #ece8f4;
+      border-radius: 6px;
+    }
+    table.usage-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    table.usage-table th,
+    table.usage-table td {
+      text-align: left;
+      padding: 5px 7px;
+      border-bottom: 1px solid #f2eff8;
+      white-space: nowrap;
+    }
+    table.usage-table th {
+      background: #f7f6fb;
+      color: #5b5370;
+      position: sticky;
+      top: 0;
+    }
+    table.usage-table td.num,
+    table.usage-table th.num {
+      text-align: right;
+    }
+    .empty-note {
+      font-size: 12px;
+      color: #5b5370;
+      padding: 10px;
+      text-align: center;
+    }
+    .alert-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+    }
+    .alert-inputs input[type='number'] {
+      width: 78px;
+      font: inherit;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid #c9c2dc;
+      background: #fff;
+      color: #2b2140;
     }
   </style>
 </head>
@@ -73,10 +267,6 @@
       </div>
     </div>
     <label class="row">
-      <span>Work mode (CPU only)</span>
-      <input type="checkbox" id="workMode">
-    </label>
-    <label class="row">
       <span>Wake word ("Hey Lisbon")</span>
       <input type="checkbox" id="wakeWord">
     </label>
@@ -85,15 +275,146 @@
       <input type="checkbox" id="alwaysOnTop">
     </label>
     <div class="row">
-      <span>Ollama model</span>
-      <select id="model">
-        <option value="llama3.2:3b">llama3.2:3b</option>
-        <option value="qwen3.5:2b">qwen3.5:2b</option>
-      </select>
-    </div>
-    <div class="row">
       <span>Saved facts &amp; history</span>
       <button id="openMemory">View Memory</button>
+    </div>
+  </div>
+
+
+  <div class="card">
+    <h2>AI Configuration — OpenRouter</h2>
+    <div class="row" style="display:block;">
+      <label for="openRouterKey">API key</label>
+      <div class="key-field" style="margin-top:6px;">
+        <input type="password" id="openRouterKey" autocomplete="off" spellcheck="false" placeholder="Paste your OpenRouter API key">
+        <button id="toggleOpenRouterKey" type="button">Show</button>
+      </div>
+      <div class="meta" style="margin-top:5px;">Stored encrypted by Windows. The key is never displayed again after saving.</div>
+    </div>
+    <div class="row">
+      <div class="actions">
+        <button id="saveOpenRouterKey" type="button">Save API Key</button>
+        <button id="testOpenRouter" type="button">Test Connection</button>
+        <button id="clearOpenRouterKey" type="button">Remove Key</button>
+      </div>
+    </div>
+    <div id="openRouterStatus" class="status" role="status" aria-live="polite">Checking configuration...</div>
+    <div class="row" style="display:block;">
+      <label for="openRouterModel">Model ID</label>
+      <input type="text" id="openRouterModel" style="width:100%;box-sizing:border-box;margin-top:6px;" value="openai/gpt-4o-mini" placeholder="provider/model-name">
+      <div class="meta" style="margin-top:5px;">Enter an OpenRouter model ID, for example openai/gpt-4o-mini.</div>
+    </div>
+
+    <div class="usage-monitor" id="aiRoutingSection">
+      <div class="usage-header">
+        <h3>AI Routing &amp; Cost Optimization</h3>
+      </div>
+      <label class="row">
+        <span>Hybrid routing enabled (local-first)</span>
+        <input type="checkbox" id="routingEnabled">
+      </label>
+      <label class="row">
+        <span>Handle simple messages locally</span>
+        <input type="checkbox" id="routingLocalSimple">
+      </label>
+      <label class="row">
+        <span>OpenRouter fallback for uncertain intents</span>
+        <input type="checkbox" id="routingFallback">
+      </label>
+      <div class="row">
+        <span>Conversational response length</span>
+        <select id="routingResponseLength">
+          <option value="concise">Concise (1-2 sentences)</option>
+          <option value="balanced">Balanced</option>
+          <option value="detailed">Detailed</option>
+        </select>
+      </div>
+      <div class="kpi-grid" id="routingStatsGrid" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="usage-monitor" id="usageMonitorSection">
+      <div class="usage-header">
+        <div>
+          <h3>AI Usage Monitor</h3>
+          <div class="meta" id="usageLastRefreshed">Last refreshed: Never</div>
+        </div>
+        <div class="actions">
+          <span class="badge" id="usageConnBadge">Not checked</span>
+          <button id="refreshUsageBtn" type="button">Refresh Usage</button>
+        </div>
+      </div>
+      <div id="usageBanner" class="status" role="status" aria-live="polite"></div>
+
+      <div class="range-tabs" id="usageRangeTabs">
+        <button type="button" data-range="today">Today</button>
+        <button type="button" data-range="7d">Last 7 days</button>
+        <button type="button" data-range="30d" class="active">Last 30 days</button>
+        <button type="button" data-range="all">All time</button>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">
+          <span>Usage Overview (Local Lisbon Tracking)</span>
+        </div>
+        <div class="kpi-grid" id="usageOverviewGrid"></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">
+          <span>OpenRouter Account &amp; Free-Tier Limits (GET /api/v1/key)</span>
+        </div>
+        <div class="kpi-grid" id="usageAccountGrid"></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">
+          <span>Usage Charts</span>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card">
+            <div class="kpi-label">Daily Spending (USD)</div>
+            <div id="chartDailySpend"></div>
+          </div>
+          <div class="chart-card">
+            <div class="kpi-label">Token Consumption (Input vs Output)</div>
+            <div id="chartTokens"></div>
+          </div>
+          <div class="chart-card">
+            <div class="kpi-label">Model-wise Spending Comparison</div>
+            <div id="chartModelSpend"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">
+          <span>Model Usage</span>
+        </div>
+        <div class="table-wrap" id="usageModelsWrap"></div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">
+          <span>Spending Alerts</span>
+          <label style="font-weight:normal;display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="usageAlertsEnabled">
+            <span>Enabled</span>
+          </label>
+        </div>
+        <div class="alert-inputs">
+          <label>Daily ($): <input type="number" id="usageDailyLimit" min="0" step="0.25" placeholder="e.g. 1"></label>
+          <label>Monthly ($): <input type="number" id="usageMonthlyLimit" min="0" step="0.5" placeholder="e.g. 5"></label>
+          <button type="button" id="saveUsageAlertsBtn">Save Thresholds</button>
+          <span class="status" id="usageAlertsStatus"></span>
+        </div>
+      </div>
+
+      <div class="sub-section">
+        <div class="sub-title">
+          <span>Recent Activity</span>
+        </div>
+        <div class="table-wrap" id="usageActivityWrap"></div>
+      </div>
     </div>
   </div>
 
@@ -156,16 +477,38 @@
       <input type="text" id="appSearch" placeholder="Filter apps..." style="width:100%; box-sizing:border-box;">
     </div>
     <div id="appList" style="max-height:180px; overflow:auto; border:1px solid #ece8f4; border-radius:6px; padding:4px 8px;"></div>
-    <div class="row" style="margin-top:8px;">
-      <input type="text" id="appName" placeholder="Portable name" style="width:110px;">
-      <input type="text" id="appPath" placeholder="Exe path" style="width:170px;">
-      <input type="text" id="appNick" placeholder="Nicknames (comma)" style="width:110px;">
+    <div class="portable-row">
+      <input type="text" id="appName" placeholder="Portable name">
+      <input type="text" id="appPath" placeholder="Exe path">
+      <input type="text" id="appNick" placeholder="Nicknames (comma)">
       <button id="addApp">Add Portable</button>
     </div>
   </div>
 
-  <div class="card">
-    <div class="meta"><strong>Log file:</strong> <span id="logFile">Loading...</span></div>
+  <div class="card" id="diagnosticsCard">
+    <div class="usage-header">
+      <h2 style="margin:0;">System Logs &amp; Diagnostics</h2>
+      <div class="actions">
+        <span class="badge" id="diagWarnBadge">0 warnings</span>
+        <span class="badge" id="diagErrBadge">0 errors</span>
+      </div>
+    </div>
+    <div class="meta" style="margin-bottom:8px;"><strong>Log file:</strong> <span id="logFile">Loading...</span></div>
+    <div class="kpi-box" id="diagLastCritical" style="margin-bottom:8px;">
+      <div class="kpi-label">Last Critical Error</div>
+      <div class="meta" id="diagLastCriticalText" style="margin-top:3px; word-break:break-word;">None recorded</div>
+    </div>
+    <div class="actions" style="flex-wrap:wrap; margin-bottom:8px;">
+      <button type="button" class="diag-btn" id="refreshLogsBtn">Refresh Logs</button>
+      <button type="button" class="diag-btn" id="openLogsFolderBtn">Open Logs Folder</button>
+      <button type="button" class="diag-btn" id="exportLogsBtn">Export Diagnostic Logs</button>
+      <button type="button" class="diag-btn" id="clearLogsBtn">Clear Logs</button>
+    </div>
+    <div id="diagStatus" class="status" role="status" aria-live="polite"></div>
+    <div class="sub-title" style="margin-top:8px;">
+      <span>Recent Errors &amp; Warnings</span>
+    </div>
+    <div class="table-wrap" id="diagIssuesWrap"></div>
   </div>
   <script src="settings.js"></script>
 </body>

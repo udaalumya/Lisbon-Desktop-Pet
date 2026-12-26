@@ -62,9 +62,16 @@ function getPeriod(hour) {
  * Manages Phase 5 reactions: greetings, idle sleep, unlock wave, reminders,
  * sitting on the active window, and fullscreen Do Not Disturb.
  */
-function createReactions({ dataDir, getSettings, behaviour, onSpeak, onDndChange, logger }) {
+function createReactions({ dataDir, db, getSettings, behaviour, onSpeak, onDndChange, logger }) {
   const remindersPath = path.join(dataDir, 'reminders.json');
   const winBounds = createWinBoundsHelper({ logger });
+
+  const stmtLoadReminders = db ? db.prepare("SELECT id, title AS task, remind_at AS dueAt FROM reminders WHERE status = 'pending' ORDER BY remind_at ASC") : null;
+  const stmtListAllReminders = db ? db.prepare('SELECT id, title, description, remind_at AS remindAt, status, created_at AS createdAt FROM reminders ORDER BY remind_at ASC') : null;
+  const stmtInsertReminder = db ? db.prepare("INSERT INTO reminders (id, title, description, remind_at, status, created_at) VALUES (?, ?, ?, ?, 'pending', ?)") : null;
+  const stmtUpdateReminder = db ? db.prepare('UPDATE reminders SET title = ?, description = ?, remind_at = ?, status = ? WHERE id = ?') : null;
+  const stmtDeleteReminder = db ? db.prepare('DELETE FROM reminders WHERE id = ?') : null;
+  const stmtMarkFired = db ? db.prepare("UPDATE reminders SET status = 'fired' WHERE id = ?") : null;
 
   let reminders = [];
   let pollTimer = null;
@@ -83,6 +90,15 @@ function createReactions({ dataDir, getSettings, behaviour, onSpeak, onDndChange
   }
 
   function loadReminders() {
+    if (db) {
+      try {
+        reminders = stmtLoadReminders.all();
+      } catch (err) {
+        if (logger) logger.warn('Failed to load reminders from SQLite', { error: err.message });
+        reminders = [];
+      }
+      return;
+    }
     try {
       const raw = fs.readFileSync(remindersPath, 'utf8');
       const parsed = JSON.parse(raw);
@@ -93,6 +109,7 @@ function createReactions({ dataDir, getSettings, behaviour, onSpeak, onDndChange
   }
 
   function saveReminders() {
+    if (db) return;
     try {
       fs.mkdirSync(dataDir, { recursive: true });
       const tmp = `${remindersPath}.tmp`;
@@ -114,8 +131,14 @@ function createReactions({ dataDir, getSettings, behaviour, onSpeak, onDndChange
     if (!cfg().reminders) {
       return 'Reminders are switched off in Settings.';
     }
-    reminders.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, task: parsed.task, dueAt: parsed.dueAt });
-    saveReminders();
+    const rem = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, task: parsed.task, dueAt: parsed.dueAt };
+    reminders.push(rem);
+    if (db) {
+      stmtInsertReminder.run(rem.id, rem.task, '', rem.dueAt, Date.now());
+    } else {
+      saveReminders();
+    }
+    if (logger) logger.info('Scheduled reminder', { id: rem.id, dueAt: rem.dueAt });
     const plural = parsed.amount === 1 ? '' : 's';
     return `Got it! I will remind you in ${parsed.amount} ${parsed.unitLabel}${plural} to ${parsed.task}.`;
   }
@@ -167,7 +190,14 @@ function createReactions({ dataDir, getSettings, behaviour, onSpeak, onDndChange
       const due = reminders.filter((item) => item.dueAt <= now);
       if (due.length > 0) {
         reminders = reminders.filter((item) => item.dueAt > now);
-        saveReminders();
+        if (db) {
+          db.transaction(() => {
+            for (const item of due) stmtMarkFired.run(item.id);
+          });
+        } else {
+          saveReminders();
+        }
+        if (logger) logger.info('Fired due reminders', { count: due.length });
         for (const item of due) {
           speakIfAllowed(`Reminder: ${item.task}`);
         }
@@ -308,11 +338,74 @@ function createReactions({ dataDir, getSettings, behaviour, onSpeak, onDndChange
     return false;
   }
 
+  function listReminders() {
+    if (db) return stmtListAllReminders.all();
+    return reminders.map((r) => ({ id: r.id, title: r.task, description: '', remindAt: r.dueAt, status: 'pending', createdAt: r.dueAt }));
+  }
+
+  function createReminder({ title, description = '', remindAt }) {
+    const cleanTitle = String(title || '').trim();
+    const ts = Number(remindAt);
+    if (!cleanTitle || !Number.isFinite(ts)) throw new Error('Reminder title and valid date/time are required.');
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    if (db) {
+      stmtInsertReminder.run(id, cleanTitle, String(description || '').trim(), ts, Date.now());
+      loadReminders();
+    } else {
+      reminders.push({ id, task: cleanTitle, dueAt: ts });
+      saveReminders();
+    }
+    if (logger) logger.info('Created reminder', { id, remindAt: ts });
+    return id;
+  }
+
+  function updateReminder({ id, title, description = '', remindAt, status = 'pending' }) {
+    const cleanId = String(id || '').trim();
+    const cleanTitle = String(title || '').trim();
+    const ts = Number(remindAt);
+    const cleanStatus = ['pending', 'fired', 'cancelled'].includes(status) ? status : 'pending';
+    if (!cleanId || !cleanTitle || !Number.isFinite(ts)) throw new Error('Invalid reminder data.');
+    if (db) {
+      stmtUpdateReminder.run(cleanTitle, String(description || '').trim(), ts, cleanStatus, cleanId);
+      loadReminders();
+    } else {
+      const idx = reminders.findIndex((r) => r.id === cleanId);
+      if (idx >= 0) {
+        if (cleanStatus === 'pending') {
+          reminders[idx] = { id: cleanId, task: cleanTitle, dueAt: ts };
+        } else {
+          reminders.splice(idx, 1);
+        }
+        saveReminders();
+      }
+    }
+    if (logger) logger.info('Updated reminder', { id: cleanId, status: cleanStatus });
+    return true;
+  }
+
+  function deleteReminder(id) {
+    const cleanId = String(id || '').trim();
+    if (!cleanId) return false;
+    if (db) {
+      stmtDeleteReminder.run(cleanId);
+      loadReminders();
+    } else {
+      reminders = reminders.filter((r) => r.id !== cleanId);
+      saveReminders();
+    }
+    if (logger) logger.info('Deleted reminder', { id: cleanId });
+    return true;
+  }
+
   return {
     DEFAULT_REACTIONS,
     start,
     stop,
     tryHandleReminder,
+    listReminders,
+    createReminder,
+    updateReminder,
+    deleteReminder,
     testReaction,
     isDndActive: () => isDndActive
   };

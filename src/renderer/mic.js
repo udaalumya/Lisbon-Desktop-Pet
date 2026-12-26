@@ -85,11 +85,16 @@ window.MikoMic = (() => {
           }
         });
         audioCtx = new AudioContext();
+        await audioCtx.audioWorklet.addModule('pcm-worklet.js');
+        if (!recording) {
+          await cleanup();
+          return;
+        }
         source = audioCtx.createMediaStreamSource(stream);
-        processor = audioCtx.createScriptProcessor(4096, 1, 1);
-        processor.onaudioprocess = (e) => {
+        processor = new AudioWorkletNode(audioCtx, 'pcm-capture');
+        processor.port.onmessage = (e) => {
           if (!recording) return;
-          const data = new Float32Array(e.inputBuffer.getChannelData(0));
+          const data = e.data instanceof Float32Array ? e.data : new Float32Array(e.data);
           chunks.push(data);
           if (autoStopMs > 0) {
             let peak = 0;
@@ -106,7 +111,6 @@ window.MikoMic = (() => {
           }
         };
         source.connect(processor);
-        processor.connect(audioCtx.destination);
 
         if (autoStopMs > 0) {
           autoTimer = setTimeout(() => {
@@ -127,6 +131,7 @@ window.MikoMic = (() => {
       }
       if (processor) {
         processor.disconnect();
+        if (processor.port) processor.port.onmessage = null;
         processor.onaudioprocess = null;
         processor = null;
       }
@@ -211,17 +216,22 @@ window.MikoMic = (() => {
         }
         indicatorEl.hidden = false;
         audioCtx = new AudioContext();
+        await audioCtx.audioWorklet.addModule('pcm-worklet.js');
+        if (!active) {
+          await stop();
+          return;
+        }
         source = audioCtx.createMediaStreamSource(stream);
-        processor = audioCtx.createScriptProcessor(4096, 1, 1);
-        processor.onaudioprocess = (e) => {
+        processor = new AudioWorkletNode(audioCtx, 'pcm-capture');
+        processor.port.onmessage = (e) => {
           if (!active || paused) return;
-          const down = downsampleTo16k(e.inputBuffer.getChannelData(0), audioCtx.sampleRate);
+          const data = e.data instanceof Float32Array ? e.data : new Float32Array(e.data);
+          const down = downsampleTo16k(data, audioCtx.sampleRate);
           if (down.length > 0 && onPcm) {
             onPcm(floatToInt16Bytes(down));
           }
         };
         source.connect(processor);
-        processor.connect(audioCtx.destination);
       } catch (err) {
         await stop();
         if (onError) onError(err);
@@ -233,6 +243,7 @@ window.MikoMic = (() => {
       indicatorEl.hidden = true;
       if (processor) {
         processor.disconnect();
+        if (processor.port) processor.port.onmessage = null;
         processor.onaudioprocess = null;
         processor = null;
       }

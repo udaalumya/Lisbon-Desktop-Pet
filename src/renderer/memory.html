@@ -3,77 +3,331 @@
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; script-src 'self'">
-  <title>Lisbon Memory</title>
+  <title>Lisbon Memory &amp; Personal Data</title>
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
-      padding: 20px;
-      font: 14px/1.5 "Segoe UI", sans-serif;
+      padding: 16px 18px;
+      font: 14px/1.45 "Segoe UI", sans-serif;
       color: #2b2140;
       background: #f7f6fb;
     }
-    h1 {
-      margin: 0 0 12px;
-      font-size: 18px;
-    }
-    .bar {
+    h1 { margin: 0 0 10px; font-size: 18px; }
+    h2 { margin: 0; font-size: 14px; color: #5b5370; }
+    .tabs {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
       margin-bottom: 12px;
-      gap: 8px;
+      border-bottom: 1px solid #dcd8e8;
+      padding-bottom: 8px;
     }
-    .meta {
-      font-size: 12px;
-      color: #5b5370;
-      word-break: break-all;
-    }
-    button {
+    .tabs button {
       font: inherit;
-      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
       border-radius: 6px;
       border: 1px solid #c9c2dc;
       background: #fff;
       color: #2b2140;
       cursor: pointer;
     }
-    button:hover { background: #efecf7; }
-    button.danger { border-color: #e2a3a3; color: #9b1c1c; }
-    button.danger:hover { background: #fdecec; }
-    ul {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    .tabs button:hover { background: #efecf7; }
+    .tabs button.active {
+      background: #2b2140;
+      color: #fff;
+      border-color: #2b2140;
     }
-    li {
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: #fff;
+      border: 1px solid #dcd8e8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .meta { font-size: 12px; color: #5b5370; }
+    input[type='text'], input[type='datetime-local'], select, textarea, button {
+      font: inherit;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid #c9c2dc;
+      background: #fff;
+      color: #2b2140;
+    }
+    button { cursor: pointer; }
+    button:hover { background: #efecf7; }
+    button.primary {
+      background: #5b4b8a;
+      color: #fff;
+      border-color: #5b4b8a;
+    }
+    button.primary:hover { background: #4a3c74; }
+    button.danger { border-color: #e2a3a3; color: #9b1c1c; }
+    button.danger:hover { background: #fdecec; }
+    .form-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .form-grid input[type='text'] { flex: 1 1 180px; min-width: 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #efecf7;
+      color: #5b5370;
+    }
+    .badge.imp { background: #fef3c7; color: #92400e; }
+    .badge.ok { background: #e6f6ee; color: #18794e; }
+    .badge.overdue { background: #fee4e2; color: #b42318; }
+    .item-card {
       background: #fff;
       border: 1px solid #dcd8e8;
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 10px 12px;
       margin-bottom: 8px;
     }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .item-text {
+      font-size: 13px;
+      word-break: break-word;
+      margin: 4px 0;
+    }
+    .msg-list {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .msg-card {
+      background: #f9f8fc;
+      border: 1px solid #e6e2f0;
+      border-left: 3px solid #5b4b8a;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .msg-card.assistant { border-left-color: #2b9e78; }
+    .msg-body { font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi-box {
+      background: #fff;
+      border: 1px solid #dcd8e8;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .kpi-label { font-size: 11px; color: #5b5370; }
+    .kpi-value { font-size: 14px; font-weight: 600; color: #2b2140; margin-top: 2px; }
     .empty {
       background: #fff;
       border: 1px dashed #c9c2dc;
       border-radius: 8px;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
       color: #5b5370;
+      font-size: 12px;
     }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 5px 0;
+      gap: 8px;
+    }
+    .status { font-size: 12px; color: #18794e; min-height: 16px; }
+    .status.error { color: #b42318; }
   </style>
 </head>
 <body>
-  <h1>Lisbon Memory</h1>
-  <div class="bar">
-    <div class="meta">Chat history: <span id="histCount">0</span> / 12</div>
-    <button id="clearHistory">Clear Chat History</button>
+  <h1>Lisbon Personal Data</h1>
+
+  <div class="tabs" id="navTabs">
+    <button type="button" data-tab="memories" class="active">Memories (<span id="tabMemCount">0</span>)</button>
+    <button type="button" data-tab="conversations">Conversations (<span id="tabConvCount">0</span>)</button>
+    <button type="button" data-tab="reminders">Reminders (<span id="tabRemCount">0</span>)</button>
+    <button type="button" data-tab="activity">AI Activity</button>
+    <button type="button" data-tab="preferences">Preferences</button>
   </div>
-  <ul id="facts"></ul>
-  <div id="empty" class="empty" hidden>No saved facts yet. Say "remember ..." in chat!</div>
+
+  <!-- A. Saved Memories -->
+  <section id="panel-memories" class="panel active">
+    <div class="card">
+      <div class="bar">
+        <div class="form-grid" style="flex:1;">
+          <input type="text" id="memSearch" placeholder="Search memories...">
+          <select id="memCatFilter">
+            <option value="All">All categories</option>
+            <option value="Personal information">Personal information</option>
+            <option value="Preferences">Preferences</option>
+            <option value="Projects">Projects</option>
+            <option value="Skills and interests">Skills and interests</option>
+            <option value="Goals">Goals</option>
+            <option value="Important events">Important events</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <span class="meta" id="memCountLabel">0 memories</span>
+      </div>
+      <div class="form-grid">
+        <input type="text" id="newMemContent" placeholder="Add a new saved memory...">
+        <select id="newMemCategory">
+          <option value="Personal information">Personal information</option>
+          <option value="Preferences">Preferences</option>
+          <option value="Projects">Projects</option>
+          <option value="Skills and interests">Skills and interests</option>
+          <option value="Goals">Goals</option>
+          <option value="Important events">Important events</option>
+          <option value="Other" selected>Other</option>
+        </select>
+        <label class="meta" style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <input type="checkbox" id="newMemImportant"> Important
+        </label>
+        <button type="button" class="primary" id="addMemBtn">Add Memory</button>
+      </div>
+      <div id="memStatus" class="status"></div>
+    </div>
+    <div id="memList"></div>
+    <div id="memEmpty" class="empty" hidden>No saved memories match the current filter.</div>
+  </section>
+
+  <!-- B. Chat History -->
+  <section id="panel-conversations" class="panel">
+    <div class="card">
+      <div class="bar">
+        <input type="text" id="convSearch" placeholder="Search conversations or messages..." style="flex:1;min-width:160px;">
+        <button type="button" class="danger" id="clearAllHistBtn">Clear All History</button>
+      </div>
+      <div class="meta" id="convCountLabel">0 conversations (0 messages)</div>
+    </div>
+    <div id="convListView">
+      <div id="convList"></div>
+      <div id="convEmpty" class="empty" hidden>No conversations recorded yet.</div>
+    </div>
+    <div id="convDetailView" class="card" hidden>
+      <div class="bar">
+        <div>
+          <strong id="convDetailTitle">Conversation</strong>
+          <div class="meta" id="convDetailMeta"></div>
+        </div>
+        <button type="button" id="convBackBtn">Back to Conversations</button>
+      </div>
+      <div id="convMsgList" class="msg-list"></div>
+    </div>
+  </section>
+
+  <!-- C. Reminders & Tasks -->
+  <section id="panel-reminders" class="panel">
+    <div class="card">
+      <div class="bar">
+        <div class="actions" id="remFilterTabs">
+          <button type="button" data-rfilter="all" class="primary">All</button>
+          <button type="button" data-rfilter="pending">Pending</button>
+          <button type="button" data-rfilter="overdue">Overdue</button>
+          <button type="button" data-rfilter="completed">Completed</button>
+        </div>
+        <span class="meta" id="remCountLabel">0 reminders</span>
+      </div>
+      <div class="form-grid">
+        <input type="text" id="newRemTitle" placeholder="Reminder title...">
+        <input type="text" id="newRemDesc" placeholder="Description (optional)">
+        <input type="datetime-local" id="newRemWhen">
+        <button type="button" class="primary" id="addRemBtn">Add Reminder</button>
+      </div>
+      <div id="remStatus" class="status"></div>
+    </div>
+    <div id="remList"></div>
+    <div id="remEmpty" class="empty" hidden>No reminders in this view.</div>
+  </section>
+
+  <!-- D. AI Usage & Activity -->
+  <section id="panel-activity" class="panel">
+    <div class="kpi-grid" id="actKpiGrid"></div>
+    <div class="card">
+      <div class="bar">
+        <h2>Recent AI Activity</h2>
+        <button type="button" id="refreshActBtn">Refresh</button>
+      </div>
+      <div id="actList"></div>
+      <div id="actEmpty" class="empty" hidden>No AI activity recorded yet.</div>
+    </div>
+  </section>
+
+  <!-- E. User Profile & Preferences -->
+  <section id="panel-preferences" class="panel">
+    <div class="card">
+      <h2 style="margin-bottom:8px;">User Profile &amp; Preferences</h2>
+      <div class="row">
+        <span>Conversational response style</span>
+        <select id="prefResponseLength">
+          <option value="concise">Concise (1-2 sentences)</option>
+          <option value="balanced">Balanced</option>
+          <option value="detailed">Detailed</option>
+        </select>
+      </div>
+      <label class="row">
+        <span>Hybrid AI routing (local-first)</span>
+        <input type="checkbox" id="prefRoutingEnabled">
+      </label>
+      <label class="row">
+        <span>Handle simple messages locally</span>
+        <input type="checkbox" id="prefLocalSimple">
+      </label>
+      <label class="row">
+        <span>Mute voice</span>
+        <input type="checkbox" id="prefMuted">
+      </label>
+      <label class="row">
+        <span>Wake word ("Hey Lisbon")</span>
+        <input type="checkbox" id="prefWakeWord">
+      </label>
+      <label class="row">
+        <span>Always on top</span>
+        <input type="checkbox" id="prefAlwaysOnTop">
+      </label>
+      <div class="row">
+        <span>OpenRouter model</span>
+        <input type="text" id="prefModel" style="width:220px;">
+      </div>
+      <div id="prefStatus" class="status"></div>
+    </div>
+  </section>
+
   <script src="memory.js"></script>
 </body>
 </html>

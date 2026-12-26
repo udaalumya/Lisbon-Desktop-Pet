@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-const SEND_CHANNELS = new Set(['drag', 'through', 'chatting', 'menu', 'renderer-error', 'wake-pcm', 'speaking-state']);
+const SEND_CHANNELS = new Set(['drag', 'through', 'chatting', 'menu', 'renderer-error', 'wake-pcm', 'speaking-state', 'listening-state']);
 
 contextBridge.exposeInMainWorld('pet', {
   send: (channel, value) => {
@@ -21,6 +21,20 @@ contextBridge.exposeInMainWorld('pet', {
   onMicToggle: (fn) => ipcRenderer.on('mic-toggle', () => fn()),
   onSpeak: (fn) => ipcRenderer.on('pet-speak', (_event, text) => fn(text)),
   getSettings: () => ipcRenderer.invoke('get-settings'),
+  getOpenRouterStatus: () => ipcRenderer.invoke('get-openrouter-status'),
+  saveOpenRouterApiKey: (key) => ipcRenderer.invoke('save-openrouter-key', key),
+  clearOpenRouterApiKey: () => ipcRenderer.invoke('clear-openrouter-key'),
+  testOpenRouterConnection: () => ipcRenderer.invoke('test-openrouter-connection'),
+  getUsageDashboard: (range) => ipcRenderer.invoke('get-usage-dashboard', range),
+  refreshOpenRouterUsage: () => ipcRenderer.invoke('refresh-openrouter-usage'),
+  onUsageUpdated: (fn) => ipcRenderer.on('usage-updated', (_event, data) => fn(data)),
+  getDiagnostics: () => ipcRenderer.invoke('get-diagnostics'),
+  clearLogs: () => ipcRenderer.invoke('clear-logs'),
+  openLogsFolder: () => ipcRenderer.invoke('open-logs-folder'),
+  exportDiagnosticLogs: () => ipcRenderer.invoke('export-diagnostic-logs'),
+  getDiscoverInfo: () => ipcRenderer.invoke('get-discover-info'),
+  prefillChat: (phrase) => ipcRenderer.invoke('prefill-chat', phrase),
+  onPrefillChat: (fn) => ipcRenderer.on('prefill-chat', (_event, phrase) => fn(phrase)),
   updateSettings: (patch) => ipcRenderer.invoke('update-settings', patch),
   testReaction: (name) => ipcRenderer.invoke('test-reaction', name),
   onSettingsUpdated: (fn) => ipcRenderer.on('settings-updated', (_event, s) => fn(s)),
@@ -29,6 +43,17 @@ contextBridge.exposeInMainWorld('pet', {
   clearHistory: () => ipcRenderer.invoke('clear-history'),
   openMemory: () => ipcRenderer.invoke('open-memory'),
   onMemoryUpdated: (fn) => ipcRenderer.on('memory-updated', (_event, m) => fn(m)),
+  listMemories: (filter) => ipcRenderer.invoke('list-memories', filter),
+  createMemoryItem: (payload) => ipcRenderer.invoke('create-memory-item', payload),
+  updateMemoryItem: (payload) => ipcRenderer.invoke('update-memory-item', payload),
+  deleteMemoryById: (id) => ipcRenderer.invoke('delete-memory-by-id', id),
+  listConversations: (filter) => ipcRenderer.invoke('list-conversations', filter),
+  getConversationMessages: (id) => ipcRenderer.invoke('get-conversation-messages', id),
+  deleteConversation: (id) => ipcRenderer.invoke('delete-conversation', id),
+  listReminders: () => ipcRenderer.invoke('list-reminders'),
+  createReminder: (payload) => ipcRenderer.invoke('create-reminder', payload),
+  updateReminder: (payload) => ipcRenderer.invoke('update-reminder', payload),
+  deleteReminder: (id) => ipcRenderer.invoke('delete-reminder', id),
   getApps: () => ipcRenderer.invoke('get-apps'),
   refreshApps: () => ipcRenderer.invoke('refresh-apps'),
   getSpriteBase: () => ipcRenderer.invoke('get-sprite-base'),

@@ -50,8 +50,8 @@ function createPetWindow({ preloadPath, htmlPath, alwaysOnTop = true, scale = 10
  */
 function createSettingsWindow({ preloadPath, htmlPath, iconPath, logger }) {
   const win = new BrowserWindow({
-    width: 460,
-    height: 540,
+    width: 580,
+    height: 680,
     resizable: true,
     minimizable: false,
     maximizable: false,
@@ -78,8 +78,8 @@ function createSettingsWindow({ preloadPath, htmlPath, iconPath, logger }) {
  */
 function createMemoryWindow({ preloadPath, htmlPath, iconPath, logger }) {
   const win = new BrowserWindow({
-    width: 460,
-    height: 420,
+    width: 640,
+    height: 640,
     resizable: true,
     minimizable: false,
     title: 'Lisbon Memory',
@@ -127,6 +127,34 @@ function createSetupWindow({ preloadPath, htmlPath, iconPath, logger }) {
   return win;
 }
 
+/**
+ * Create the Discover Lisbon technical architecture explorer window.
+ */
+function createDiscoverWindow({ preloadPath, htmlPath, iconPath, logger }) {
+  const win = new BrowserWindow({
+    width: 960,
+    height: 680,
+    minWidth: 720,
+    minHeight: 520,
+    resizable: true,
+    title: 'Discover Lisbon — System & Capability Explorer',
+    icon: iconPath,
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: preloadPath,
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  if (logger) {
+    logger.attachWebContentsLogger(win.webContents, 'discover');
+  }
+
+  win.loadFile(htmlPath);
+  return win;
+}
+
 module.exports = {
   PET_WIDTH,
   PET_HEIGHT,
@@ -134,5 +162,6 @@ module.exports = {
   createPetWindow,
   createSettingsWindow,
   createMemoryWindow,
-  createSetupWindow
+  createSetupWindow,
+  createDiscoverWindow
 };

@@ -5,35 +5,6 @@ const { execFile, spawn } = require('child_process');
 
 const COMPONENTS = [
   {
-    id: 'ollama',
-    name: 'Ollama (local LLM engine)',
-    version: 'v0.40.25',
-    sizeLabel: '1,725 MB',
-    license: 'MIT',
-    note: 'Standalone binary extracted to tools\\ollama.',
-    url: 'https://github.com/ollama/ollama/releases/download/v0.40.25/ollama-windows-amd64.zip',
-    sha256: '200AF8FB0C11526E1F35FFF6302EDD18908E571DA77D30A228EEED49A73B0EC1',
-    archiveName: 'ollama-windows-amd64.zip'
-  },
-  {
-    id: 'llama32',
-    name: 'Llama 3.2 3B chat model',
-    version: 'llama3.2:3b',
-    sizeLabel: '~2,000 MB',
-    license: 'Llama 3.2 Community License (Built with Llama)',
-    note: 'Requires Ollama. Subject to Meta Llama 3.2 Acceptable Use Policy.',
-    requires: 'ollama'
-  },
-  {
-    id: 'qwen35',
-    name: 'Qwen 3.5 2B chat model',
-    version: 'qwen3.5:2b',
-    sizeLabel: '~2,700 MB',
-    license: 'Apache-2.0',
-    note: 'Requires Ollama.',
-    requires: 'ollama'
-  },
-  {
     id: 'piper',
     name: 'Piper TTS + en_US-ljspeech-medium voice',
     version: '2023.11.14-2',
@@ -176,7 +147,6 @@ function createInstaller({ appRoot, dataDir, logger }) {
 
   function getStatus() {
     return {
-      ollama: fs.existsSync(path.join(appRoot, 'tools', 'ollama', 'ollama.exe')),
       piper:
         fs.existsSync(path.join(appRoot, 'tools', 'piper', 'piper.exe')) &&
         fs.existsSync(path.join(appRoot, 'assets', 'voices', 'en_US-ljspeech-medium.onnx')),
@@ -193,45 +163,7 @@ function createInstaller({ appRoot, dataDir, logger }) {
 
   function needsFirstRun() {
     const st = getStatus();
-    return !st.ollama || !st.piper || !st.whisper || !st.vosk;
-  }
-
-  async function pullOllamaModel(modelTag, emit) {
-    const ollamaExe = path.join(appRoot, 'tools', 'ollama', 'ollama.exe');
-    if (!fs.existsSync(ollamaExe)) throw new Error('Install Ollama first.');
-    const env = {
-      ...process.env,
-      OLLAMA_HOST: '127.0.0.1:11435',
-      OLLAMA_MODELS: path.join(appRoot, 'models', 'ollama'),
-      USERPROFILE: path.join(dataDir, 'ollama-home'),
-      TEMP: tempDir,
-      TMP: tempDir
-    };
-    fs.mkdirSync(env.OLLAMA_MODELS, { recursive: true });
-    fs.mkdirSync(env.USERPROFILE, { recursive: true });
-
-    let srv = null;
-    let already = false;
-    try {
-      const r = await fetch('http://127.0.0.1:11435/api/tags', { signal: AbortSignal.timeout(1000) });
-      already = r.ok;
-    } catch {}
-
-    if (!already) {
-      srv = spawn(ollamaExe, ['serve'], { cwd: path.dirname(ollamaExe), env, windowsHide: true, stdio: 'ignore' });
-      await new Promise((r) => setTimeout(r, 2500));
-    }
-
-    try {
-      emit(`Pulling ${modelTag}...`);
-      await new Promise((resolve, reject) => {
-        const p = spawn(ollamaExe, ['pull', modelTag], { cwd: path.dirname(ollamaExe), env, windowsHide: true });
-        p.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`ollama pull ${modelTag} exited ${code}`))));
-        p.on('error', reject);
-      });
-    } finally {
-      if (srv && !srv.killed) srv.kill();
-    }
+    return !st.piper || !st.whisper || !st.vosk;
   }
 
   async function installEmbeddableVosk(emit) {
@@ -288,18 +220,7 @@ function createInstaller({ appRoot, dataDir, logger }) {
     fs.mkdirSync(tempDir, { recursive: true });
 
     for (const id of selectedIds) {
-      if (id === 'ollama') {
-        const c = COMPONENTS.find((x) => x.id === 'ollama');
-        const zip = path.join(cacheDir, c.archiveName);
-        emit('Downloading Ollama v0.40.25 (1,725 MB)...');
-        await downloadAndVerify(c.url, zip, c.sha256, (pct) => emit(`Downloading Ollama... ${pct}%`));
-        emit('Verifying SHA-256 & extracting Ollama...');
-        await expandZip(zip, path.join(appRoot, 'tools', 'ollama'), tempDir);
-      } else if (id === 'llama32') {
-        await pullOllamaModel('llama3.2:3b', emit);
-      } else if (id === 'qwen35') {
-        await pullOllamaModel('qwen3.5:2b', emit);
-      } else if (id === 'piper') {
+      if (id === 'piper') {
         const c = COMPONENTS.find((x) => x.id === 'piper');
         const zip = path.join(cacheDir, c.files[0].archiveName);
         emit('Downloading Piper TTS (21.4 MB)...');
